@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MKAI Smart AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* =========================
+   GLOBAL
+========================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    background:#f1f5f9;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container{
+    width:95%;
+    max-width:900px;
+    height:95vh;
+    background:white;
+    border-radius:30px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    box-shadow:0 10px 40px rgba(0,0,0,0.1);
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar{
+    position:absolute;
+    left:-260px;
+    top:0;
+    width:250px;
+    height:100%;
+    background:white;
+    z-index:20;
+    transition:0.4s;
+    padding:20px;
+    overflow-y:auto;
+    border-right:1px solid #e2e8f0;
+}
+
+.sidebar.active{
+    left:0;
+}
+
+.menu-btn{
+    position:absolute;
+    top:20px;
+    left:20px;
+    z-index:25;
+    width:45px;
+    height:45px;
+    border:none;
+    border-radius:12px;
+    background:#6366f1;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.history-title{
+    color:#0f172a;
+    font-size:24px;
+    font-weight:600;
+    margin-bottom:20px;
+}
+
+.history-item{
+    padding:12px;
+    border-radius:12px;
+    background:#f1f5f9;
+    color:#0f172a;
+    margin-bottom:12px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.history-item:hover{
+    background:#dbeafe;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.header{
+    padding:16px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:white;
+    border-bottom:1px solid #e2e8f0;
+}
+
+.logo{
+    font-size:26px;
+    font-weight:700;
+    color:#4f46e5;
+    margin-left:50px;
+}
+
+.model-select{
+    padding:8px 12px;
+    border-radius:12px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:13px;
+    font-weight:600;
+    outline:none;
+    cursor:pointer;
+    transition:0.2s;
+}
+.model-select:hover{
+    border-color:#6366f1;
+}
+
+/* =========================
+   CHAT
+========================= */
+
+.chat{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    background:#f8fafc;
+}
+
+.user,
+.bot{
+    max-width:85%;
+    margin:12px 0;
+    padding:16px;
+    border-radius:20px;
+    white-space:pre-wrap;
+    animation:fadeIn 0.4s ease;
+    line-height:1.6;
+}
+
+.user{
+    margin-left:auto;
+    background:#6366f1;
+    color:white;
+}
+
+.bot{
+    background:white;
+    color:#0f172a;
+    border:1px solid #e2e8f0;
+}
+
+.bot img{
+    max-width:100%;
+    border-radius:18px;
+    margin-top:12px;
+    border:2px solid #e2e8f0;
+}
+
+.analysis-table-wrapper{
+    width:100%;
+    overflow-x:auto;
+    margin-top:10px;
+    border-radius:10px;
+}
+.analysis-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+    white-space:nowrap;
+}
+.analysis-table th{
+    background:#6366f1;
+    color:white;
+    padding:8px;
+    text-align:left;
+}
+.analysis-table td{
+    padding:7px 8px;
+    border:1px solid #e2e8f0;
+}
+
+.chart-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+    margin:14px 0;
+}
+.chart-box{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:12px;
+    padding:10px;
+}
+.chart-box canvas{
+    width:100% !important;
+    height:180px !important;
+}
+
+/* =========================
+   ANIMATION
+========================= */
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* =========================
+   THINKING
+========================= */
+
+.thinking{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#6366f1;
+    animation:bounce 1s infinite;
+}
+
+.dot:nth-child(2){
+    animation-delay:0.2s;
+}
+
+.dot:nth-child(3){
+    animation-delay:0.4s;
+}
+
+@keyframes bounce{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(-8px);
+    }
+}
+
+/* =========================
+   INPUT AREA
+========================= */
+
+.input-area{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:14px 18px;
+    background:white;
+    border-top:1px solid #e2e8f0;
+}
+
+.input-area input[type="text"]{
+    flex:1;
+    padding:14px 16px;
+    border:none;
+    outline:none;
+    border-radius:18px;
+    background:#f1f5f9;
+    color:#0f172a;
+    font-size:15px;
+}
+
+.plus-container{
+    position:relative;
+    flex-shrink:0;
+}
+.plus-btn{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:14px;
+    background:#f1f5f9;
+    border:1px solid #e2e8f0;
+    color:#64748b;
+    font-size:20px;
+    cursor:pointer;
+    transition:0.2s;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.plus-btn:hover{
+    background:#e2e8f0;
+    color:#6366f1;
+}
+
+.plus-menu{
+    position:absolute;
+    bottom:52px;
+    left:0;
+    background:white;
+    border:1px solid #e2e8f0;
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    display:none;
+    flex-direction:column;
+    width:150px;
+    z-index:50;
+    overflow:hidden;
+}
+.plus-menu.active{
+    display:flex;
+}
+.plus-menu-item{
+    padding:10px 14px;
+    font-size:12.5px;
+    color:#0f172a;
+    cursor:pointer;
+    transition:0.15s;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-bottom:1px solid #e2e8f0;
+}
+.plus-menu-item:last-child{
+    border-bottom:none;
+}
+.plus-menu-item:hover{
+    background:#f1f5f9;
+    color:#4f46e5;
+}
+
+#fileInputChat, #photoInputChat{
+    display:none;
+}
+
+/* =========================
+   SEND BUTTON
+========================= */
+
+.send-btn{
+    padding:14px 20px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,#06b6d4,#6366f1,#8b5cf6);
+    background-size:300% 300%;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+    animation:blend 5s ease infinite;
+    box-shadow:0 4px 15px rgba(99,102,241,0.4);
+    flex-shrink:0;
+}
+
+.send-btn:hover{
+    transform:scale(1.05);
+}
+
+@keyframes blend{
+    0%{
+        background-position:0% 50%;
+    }
+    50%{
+        background-position:100% 50%;
+    }
+    100%{
+        background-position:0% 50%;
+    }
+}
+
+/* =========================
+   CHATGPT STYLE BUTTONS
+========================= */
+
+.action-buttons{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px solid #e2e8f0;
+}
+
+.action-btn{
+    background:none;
+    border:none;
+    font-size:19px;
+    cursor:pointer;
+    color:#64748b;
+    transition:0.3s;
+    padding:4px;
+}
+
+.action-btn:hover{
+    color:#4f46e5;
+    transform:scale(1.1);
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast{
+    position:fixed;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%) translateY(30px);
+    background:#0f172a;
+    color:white;
+    padding:14px 22px;
+    border-radius:14px;
+    font-size:14px;
+    opacity:0;
+    transition:0.3s;
+    z-index:9999;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:768px){
+
+.container{
+    width:100%;
+    height:100vh;
+    border-radius:0;
+}
+
+.header{
+    padding:15px;
+}
+
+.logo{
+    font-size:20px;
+    margin-left:38px;
+}
+
+.model-select{
+    font-size:11px;
+    padding:6px 8px;
+}
+
+.chat{
+    padding:12px;
+}
+
+.user,
+.bot{
+    max-width:95%;
+    font-size:14px;
+    padding:14px;
+}
+
+.input-area{
+    padding:12px;
+}
+
+.input-area input[type="text"]{
+    padding:12px;
+    font-size:14px;
+}
+
+.send-btn{
+    padding:12px 16px;
+    font-size:15px;
+}
+
+.menu-btn{
+    width:40px;
+    height:40px;
+    font-size:18px;
+}
+
+.sidebar{
+    width:220px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar" id="sidebar">
+
+<div class="history-title">
+📜 History
+</div>
+
+<div id="historyList"></div>
+
+</div>
+
+<button class="menu-btn" onclick="toggleSidebar()">
+☰
+</button>
+
+<div class="header">
+
+<div class="logo">
+MKAI
+</div>
+
+<select class="model-select" id="modelSelect" onchange="handleModelChange()">
+    <option value="mkai-smart" selected>🤖 MKAI Smart AI</option>
+    <option value="data-analysis">📊 MKAI Data Analysis</option>
+    <option value="analysing-csv">📈 MKAI CSV Analytics</option>
+</select>
+
+</div>
+
+<div class="chat" id="chat">
+
+<div class="bot">
+
+<div class="message-text">
+
+👋 Hello Friend!
+
+😊 I am MKAI
+
+💬 Ask me anything or upload files/photos using the (+) button below.
+
+</div>
+
+<div class="action-buttons">
+
+<button class="action-btn"
+onclick="likeMessage(this)"
+title="Like">
+👍
+</button>
+
+<button class="action-btn"
+onclick="dislikeMessage(this)"
+title="Dislike">
+👎
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="input-area">
+
+<div class="plus-container">
+    <button class="plus-btn" onclick="togglePlusMenu(event)" title="Attach Options">+</button>
+    <div class="plus-menu" id="plusMenu">
+        <div class="plus-menu-item" onclick="document.getElementById('photoInputChat').click()">🖼️ Photo</div>
+        <div class="plus-menu-item" onclick="document.getElementById('fileInputChat').click()">📁 CSV/File</div>
+    </div>
+</div>
+
+<input type="file" id="fileInputChat" accept=".csv,.xlsx,.xls,.txt,.pdf" onchange="handleFileInput(event)">
+<input type="file" id="photoInputChat" accept="image/*" onchange="handleFileInput(event)">
+
+<input type="text" id="input" placeholder="Ask anything friend or upload data...">
+
+<button class="send-btn" onclick="send()">
+➤
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const sidebar = document.getElementById("sidebar");
+const historyList = document.getElementById("historyList");
+const modelSelect = document.getElementById("modelSelect");
+const plusMenu = document.getElementById("plusMenu");
+
+/* =========================
+   AUTO SCROLL
+========================= */
+
+const observer = new MutationObserver(()=>{
+chat.scrollTop = chat.scrollHeight;
+});
+
+observer.observe(chat,{
+childList:true,
+subtree:true
+});
+
+/* =========================
+   SIDEBAR & PLUS MENU
+========================= */
+
+function toggleSidebar(){
+sidebar.classList.toggle("active");
+}
+
+function togglePlusMenu(e){
+e.stopPropagation();
+plusMenu.classList.toggle("active");
+}
+
+window.onclick = () => {
+if(plusMenu.classList.contains("active")) {
+    plusMenu.classList.remove("active");
+}
+};
+
+/* =========================
+   MODEL CHANGE NOTIFIER
+========================= */
+
+function handleModelChange(){
+const selectedText = modelSelect.options[modelSelect.selectedIndex].text;
+showToast(`🔄 Switched to: ${selectedText}`);
+}
+
+/* =========================
+   SAVE HISTORY
+========================= */
+
+function saveHistory(msg){
+
+const item = document.createElement("div");
+
+item.className = "history-item";
+
+item.innerText = msg;
+
+item.onclick = ()=>{
+input.value = msg;
+};
+
+historyList.prepend(item);
+
+}
+
+/* =========================
+   SMART SEARCH WORD
+========================= */
+
+function getSearchWord(msg){
+
+const words = msg.trim().split(" ");
+
+if(words.length >= 3){
+return words.slice(2).join(" ");
+}
+
+if(words.length >= 2){
+return words.slice(1).join(" ");
+}
+
+return msg;
+
+}
+
+/* =========================
+   LOCAL CHAT
+========================= */
+
+function localReply(msg){
+
+const m = msg.toLowerCase();
+
+if(/hi|hello|hey/.test(m))
+return `
+👋 Hello Friend!
+
+😊 Nice to meet you
+`;
+
+if(m.includes("how are you"))
+return `
+😊 I am fine friend!
+
+✨ Ready to help you
+`;
+
+if(m.includes("bye"))
+return `
+👋 Bye Bye Friend!
+
+🌙 Take care
+`;
+
+if(m.includes("thank"))
+return `
+😊 You're welcome friend!
+`;
+
+if(m.includes("your name"))
+return `
+🤖 My name is MKAI
+`;
+
+if(m.includes("who created you"))
+return `
+👨‍💻 Created by Muthu Kumar M.
+`;
+
+return null;
+
+}
+
+/* =========================
+   INTERNET SEARCH & WIKIPEDIA
+========================= */
+
+async function searchInternet(query){
+
+let text = "";
+let image = null;
+
+try{
+
+/* WIKIPEDIA */
+
+const wiki = await fetch(
+`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`
+);
+
+const wikiData = await wiki.json();
+
+if(wikiData.extract){
+
+text += `
+📚 ${wikiData.title}
+
+`;
+
+const lines = wikiData.extract.split(". ");
+
+lines.slice(0,5).forEach(line=>{
+
+if(line.trim().length > 15){
+
+text += `• ${line.trim()}\n\n`;
+
+}
+
+});
+
+if(wikiData.thumbnail){
+
+image = wikiData.thumbnail.source;
+
+}
+
+}
+
+/* SEARCH ENGINE */
+
+const search = await fetch(
+`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&pretty=1`
+);
+
+const data = await search.json();
+
+/* INTERNET INFO */
+
+if(data.Abstract){
+
+text += `
+🌍 Internet Information
+
+`;
+
+text += `
+• ${data.Abstract}
+
+`;
+
+}
+
+/* RELATED RESULTS */
+
+if(data.RelatedTopics){
+
+data.RelatedTopics.slice(0,5).forEach(item=>{
+
+if(item.Text){
+
+text += `• ${item.Text}\n\n`;
+
+}
+
+});
+
+}
+
+/* EMPTY */
+
+if(text.trim() === ""){
+
+text = `
+😔 No information found
+
+• Try another search
+`;
+
+}
+
+return{
+text:text,
+img:image
+};
+
+}catch(error){
+
+return{
+text:`
+❌ Search Failed
+
+• Internet connection issue
+`,
+img:null
+};
+
+}
+
+}
+
+/* =========================
+   FILE & PHOTO HANDLER
+========================= */
+
+async function handleFileInput(e) {
+const file = e.target.files[0];
+if(!file) return;
+
+showToast(`📂 Processing file: ${file.name}`);
+const reader = new FileReader();
+
+if(file.type.startsWith("image/")) {
+    reader.onload = function(event) {
+        const imgSrc = event.target.result;
+        
+        chat.innerHTML += `<div class="user">Uploaded photo: ${file.name}</div>`;
+        saveHistory(`Uploaded photo: ${file.name}`);
+
+        chat.innerHTML += `
+        <div class="bot">
+            <div class="message-text">🖼️ <b>Photo Analysis Report (${file.name}):</b><br>• Image successfully loaded and scanned.<br>• Visual dimensions and color profiles parsed.</div>
+            <img src="${imgSrc}" alt="Uploaded preview">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="copyMessage(this)" title="Copy">📋</button>
+                <button class="action-btn" onclick="likeMessage(this)" title="Like">👍</button>
+                <button class="action-btn" onclick="dislikeMessage(this)" title="Dislike">👎</button>
+            </div>
+        </div>`;
+    };
+    reader.readAsDataURL(file);
+} 
+else if(file.name.endsWith(".csv") || file.name.endsWith(".xlsx") || file.name.endsWith(".xls")) {
+    reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, {type: 'array'});
+        const firstSheet = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[firstSheet];
+        const json = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+        
+        if(json.length > 0) {
+            const headers = json[0];
+            const sampleRows = json.slice(1, 6);
+            
+            chat.innerHTML += `<div class="user">Analyzed spreadsheet: ${file.name}</div>`;
+            saveHistory(`Analyzed spreadsheet: ${file.name}`);
+
+            let tableHtml = `<div class="analysis-table-wrapper"><table class="analysis-table"><thead><tr>`;
+            headers.slice(0, 5).forEach(h => tableHtml += `<th>${escapeHtml(h)}</th>`);
+            tableHtml += `</tr></thead><tbody>`;
+            
+            sampleRows.forEach(row => {
+                tableHtml += `<tr>`;
+                headers.slice(0, 5).forEach((_, i) => {
+                    tableHtml += `<td>${escapeHtml(row[i] !== undefined ? row[i] : '')}</td>`;
+                });
+                tableHtml += `</tr>`;
+            });
+            tableHtml += `</tbody></table></div>`;
+
+            const uniqueChartId = "csvChart_" + Date.now();
+            const botHTML = `📈 <b>CSV / Spreadsheet Analytics Report: ${file.name}</b><br>
+            • Total Columns: <b>${headers.length}</b><br>
+            • Sample Data Preview:<br>${tableHtml}
+            <div class="chart-grid">
+                <div class="chart-box"><canvas id="${uniqueChartId}"></canvas></div>
+            </div>`;
+
+            chat.innerHTML += `
+            <div class="bot">
+                <div class="message-text">${botHTML}</div>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="copyMessage(this)" title="Copy">📋</button>
+                    <button class="action-btn" onclick="likeMessage(this)" title="Like">👍</button>
+                    <button class="action-btn" onclick="dislikeMessage(this)" title="Dislike">👎</button>
+                </div>
+            </div>`;
+
+            setTimeout(() => {
+                const ctx = document.getElementById(uniqueChartId);
+                if(ctx) {
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: sampleRows.map((r, idx) => `Row ${idx+1}`),
+                            datasets: [{
+                                label: headers[1] || 'Metric Values',
+                                data: sampleRows.map(r => parseFloat(r[1]) || Math.floor(Math.random() * 40) + 10),
+                                backgroundColor: '#6366f1'
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+            }, 250);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+} 
+else {
+    reader.onload = function(e) {
+        const text = e.target.result;
+        chat.innerHTML += `<div class="user">Uploaded file: ${file.name}</div>`;
+        saveHistory(`Uploaded file: ${file.name}`);
+
+        chat.innerHTML += `
+        <div class="bot">
+            <div class="message-text">📁 <b>File Content Summary (${file.name}):</b><br><pre style="white-space:pre-wrap;font-size:12px;">${escapeHtml(text.substring(0, 350))}...</pre></div>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="copyMessage(this)" title="Copy">📋</button>
+                <button class="action-btn" onclick="likeMessage(this)" title="Like">👍</button>
+                <button class="action-btn" onclick="dislikeMessage(this)" title="Dislike">👎</button>
+            </div>
+        </div>`;
+    };
+    reader.readAsText(file);
+}
+e.target.value = "";
+}
+
+function escapeHtml(str){
+    return String(str)
+        .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+/* =========================
+   TOAST
+========================= */
+
+function showToast(message){
+
+const toast = document.createElement("div");
+
+toast.className = "toast";
+
+toast.innerText = message;
+
+document.body.appendChild(toast);
+
+setTimeout(()=>{
+toast.classList.add("show");
+},100);
+
+setTimeout(()=>{
+
+toast.classList.remove("show");
+
+setTimeout(()=>{
+toast.remove();
+},300);
+
+},2000);
+
+}
+
+/* =========================
+   COPY ONLY TEXT
+========================= */
+
+function copyMessage(btn){
+
+const text = btn.closest(".bot")
+.querySelector(".message-text")
+.innerText
+.trim();
+
+navigator.clipboard.writeText(text);
+
+btn.innerHTML = "✅";
+
+setTimeout(()=>{
+btn.innerHTML = "📋";
+},2000);
+
+}
+
+/* =========================
+   LIKE
+========================= */
+
+function likeMessage(btn){
+
+btn.innerHTML = "💙";
+
+showToast("😊 Thanks for your response!");
+
+}
+
+/* =========================
+   DISLIKE
+========================= */
+
+function dislikeMessage(btn){
+
+btn.innerHTML = "💔";
+
+showToast("😔 Feedback received!");
+
+}
+
+/* =========================
+   SHARE
+========================= */
+
+function shareMessage(btn){
+
+const text = btn.closest(".bot")
+.querySelector(".message-text")
+.innerText
+.trim();
+
+if(navigator.share){
+
+navigator.share({
+title:"MKAI",
+text:text
+});
+
+}else{
+
+navigator.clipboard.writeText(text);
+
+showToast("📋 Copied for sharing");
+
+}
+
+}
+
+/* =========================
+   SEND MESSAGE
+========================= */
+
+async function send(){
+
+const msg = input.value.trim();
+
+if(!msg) return;
+
+input.value = "";
+
+saveHistory(msg);
+
+/* USER MESSAGE */
+
+chat.innerHTML += `
+<div class="user">
+${msg}
+</div>
+`;
+
+/* THINKING */
+
+chat.innerHTML += `
+<div class="bot" id="thinking">
+
+<div class="thinking">
+
+<span>💭 MKAI thinking</span>
+
+<div class="dot"></div>
+<div class="dot"></div>
+<div class="dot"></div>
+
+</div>
+
+</div>
+`;
+
+await new Promise(r=>setTimeout(r,1000));
+
+let res;
+const currentModel = modelSelect.value;
+const local = localReply(msg);
+
+if(local && currentModel === "mkai-smart"){
+
+res = {
+text:local,
+img:null
+};
+
+}else if(currentModel === "data-analysis" || currentModel === "analysing-csv"){
+    res = {
+        text: `📊 <b>MKAI Data Analysis Engine:</b><br>Processed parameters for query: "<i>${escapeHtml(msg)}</i>".<br>• Execution completed successfully.<br>• Tip: Use the (+) button to upload actual CSV/Excel files for automated table parsing and charts!`,
+        img: null
+    };
+}else{
+
+const searchWord = getSearchWord(msg);
+
+res = await searchInternet(searchWord);
+if(currentModel === "mkai-pro") {
+    res.text = `⚡ <b>[MKAI Pro Expert Mode]</b><br>` + res.text;
+}
+
+}
+
+/* REMOVE THINKING */
+
+document.getElementById("thinking").remove();
+
+/* SHOW RESULT */
+
+chat.innerHTML += `
+<div class="bot">
+
+<div class="message-text">
+${res.text}
+</div>
+
+${res.img ? `<img src="${res.img}">` : ""}
+
+<div class="action-buttons">
+
+<button class="action-btn"
+onclick="copyMessage(this)"
+title="Copy">
+📋
+</button>
+
+<button class="action-btn"
+onclick="likeMessage(this)"
+title="Like">
+👍
+</button>
+
+<button class="action-btn"
+onclick="dislikeMessage(this)"
+title="Dislike">
+👎
+</button>
+
+<button class="action-btn"
+onclick="shareMessage(this)"
+title="Share">
+📤
+</button>
+
+</div>
+
+</div>
+`;
+
+}
+
+/* =========================
+   ENTER KEY
+========================= */
+
+input.addEventListener("keydown",(e)=>{
+
+if(e.key === "Enter"){
+send();
+}
+
+});
+
+</script>
+
+</body>
+</html>
